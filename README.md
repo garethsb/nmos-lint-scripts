@@ -13,3 +13,9 @@ docker run --rm -v "$PWD":/repo -w /repo amwa/nmos-lint:latest
 ```
 
 When the working directory does not contain `.lint/`, the image instead fetches `$GITHUB_REF` from `https://github.com/$GITHUB_REPOSITORY` and lints that.
+
+To fetch and lint several AMWA-TV repos in one run, use `/multi-repo.sh` as the entrypoint. It lints `$GITHUB_REF` in each repo, or the default branch if `GITHUB_REF` is not set:
+
+```sh
+docker run --rm --entrypoint /multi-repo.sh amwa/nmos-lint:latest is-04 is-05
+```

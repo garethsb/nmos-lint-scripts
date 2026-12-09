@@ -1,5 +1,9 @@
 #!/bin/bash -l
 
+# As PID 1, bash ignores signals that have no handler
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 export PAGES_REPO_NWO="$GITHUB_REPOSITORY"
 if [ -d .lint ]; then
     # Lint the repo mounted as the working directory
@@ -20,9 +24,9 @@ else
     git -c advice.detachedHead=false checkout FETCH_HEAD
 fi
 cd .lint || exit
+trap 'rm -f .scripts node_modules' EXIT
 ln -s /.scripts .scripts
 ln -s /node_modules node_modules
-make lint
-status=$?
-rm .scripts node_modules
-exit $status
+# Bash runs a signal handler during wait, but not until a foreground command exits
+make lint &
+wait $!

@@ -28,18 +28,20 @@ fi
 
 if [ -d APIs ]; then
     echo Linting APIs...
+    # Lint stripped copies so that the RAML files are never modified
+    tmp=$(mktemp -d)
     for i in APIs/*.raml; do
-        perl -pi.bak -e 's/!include//' "$i"
-        if yamllint "$i" > output; then
+        stripped="$tmp/$(basename "$i")"
+        perl -pe 's/!include//' "$i" > "$stripped"
+        if yamllint "$stripped" > "$tmp/output"; then
             echo "$i" ok
         else
-            cat output
+            cat "$tmp/output"
             echo -e "\033[31m$i failed\033[0m"
             failed=y
         fi
-        rm output
-        mv "$i.bak" "$i"
     done
+    rm -r "$tmp"
 fi
 
 if [ -d APIs/schemas ]; then
